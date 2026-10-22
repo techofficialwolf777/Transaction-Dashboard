@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+</head>
+<body>
+<div class="app">
+    <!-- FIXED HEADER -->
+    <!-- HEADER -->
+    <header class="header">
+        <div>
+            <h1>Transaction Dashboard</h1>
+            <p>Excel Transaction Analysis</p>
+        </div>
+
+        <label class="upload-btn">
+            📂 Upload Excel
+            <input
+                type="file"
+                id="excelFile"
+                accept=".xlsx,.xls,.csv"
+            >
+        </label>
+    </header>
+
+
+
+    <main class="dashboard-layout">
+      <aside class="left-sidebar" aria-label="Transaction totals">
+        <div class="sidebar-heading">📌 Summary</div>
+    <!-- KPI CARDS -->
+    <section class="kpi-grid">
+
+        <div class="kpi green">
+            <span>Total Credit</span>
+            <strong id="totalCredit">0.00</strong>
+            <button
+                type="button"
+                class="copy-btn"
+                data-copy-id="totalCredit"
+                onclick="copySummaryValue('totalCredit', 'amount')"
+                title="Copy amount"
+            >⧉</button>
+        </div>
+
+
+        <div class="kpi red">
+            <span>Total Debit</span>
+            <strong id="totalDebit">0.00</strong>
+            <button
+                type="button"
+                class="copy-btn"
+                data-copy-id="totalDebit"
+                onclick="copySummaryValue('totalDebit', 'amount')"
+                title="Copy amount"
+            >⧉</button>
+        </div>
+
+
+        <div class="kpi purple">
+            <span>Net Movement</span>
+            <strong id="netMovement">0.00</strong>
+            <button
+                type="button"
+                class="copy-btn"
+                data-copy-id="netMovement"
+                onclick="copySummaryValue('netMovement', 'amount')"
+                title="Copy amount"
+            >⧉</button>
+        </div>
+
+
+        <div class="kpi dark">
+            <span>Valid Transactions</span>
+            <strong id="transactionCount">0</strong>
+            <button
+                type="button"
+                class="copy-btn"
+                data-copy-id="transactionCount"
+                onclick="copySummaryValue('transactionCount', 'count')"
+                title="Copy count"
+            >⧉</button>
+        </div>
+
+
+        <div class="kpi orange">
+            <span>Reversal Entries</span>
+            <strong id="reversalCount">0</strong>
+            <button
+                type="button"
+                class="copy-btn"
+                data-copy-id="reversalCount"
+                onclick="copySummaryValue('reversalCount', 'count')"
+                title="Copy count"
+            >⧉</button>
+        </div>
+
+
+        <div class="kpi blue">
+            <span>₹1 Entries</span>
+            <strong id="oneRupeeCount">0</strong>
+            <button
+                type="button"
+                class="copy-btn"
+                data-copy-id="oneRupeeCount"
+                onclick="copySummaryValue('oneRupeeCount', 'count')"
+                title="Copy count"
+            >⧉</button>
+        </div>
+
+    </section>
+
+
+
+        <div class="manage-keys-dock">
+
+
+        <div class="category-tools">
+            <button type="button" class="settings-toggle" id="toggleCategorySettings">⚙ Manage Excel Keys</button>
+            <span class="settings-hint">Add, edit or remove transaction keys. REV / REVD logic applies automatically to every key.</span>
+        </div>
+        <div class="category-settings" id="categorySettings" hidden role="dialog" aria-modal="true" aria-labelledby="categorySettingsTitle">
+    <button type="button" class="modal-close" data-close-modal="categorySettings" aria-label="Close settings">×</button>
+            <h3 id="categorySettingsTitle">Excel Key Settings</h3>
+            <p>Enter the key that appears in the Excel Remark / Entry Type (for example DPB, ESD, GP, FFPAY). Keep each key unique.</p>
+            <div class="key-editor-row key-editor-head"><span>Card Name</span><span>Excel Key</span><span>Actions</span></div>
+            <div id="categoryKeyRows"></div>
+            <form id="addCategoryKeyForm" class="add-key-form">
+                <input id="newCategoryName" type="text" placeholder="Card name (e.g. Fast Pay)" required>
+                <input id="newCategoryKey" type="text" placeholder="Excel key (e.g. FFPAY)" required>
+                <button type="submit" class="settings-save">+ Add Key</button>
+            </form>
+            <button type="button" id="saveCategorySettings" class="settings-save">Save Changes</button>
+        </div>
+        
+        </div>
+      </aside>
+      <section class="center-content">
+    <!-- ESD / DPB / UPD / DTD / GP -->
+    <section class="data-section">
+
+        <div class="section-header">
+            <div>
+                <h2>📊 Transaction Categories</h2>
+                <span id="mainCategoryCount">0 entries</span>
+            </div>
+        </div>
+        <div class="category-grid" id="dynamicCategoryGrid"></div>
+    </section>
+
+    <!-- BONUS SECTION -->
+    <section class="data-section bonus-section">
+
+        <div class="section-header">
+
+            <div>
+                <h2>🎁 Bonus Entries</h2>
+
+                <span id="bonusCount">0 entries</span>
+
+                <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy-id="bonusCount"
+                    onclick="copySummaryValue('bonusCount', 'count')"
+                    title="Copy count"
+                >⧉</button>
+            </div>
+
+
+            <div class="bonus-total">
+
+                <span>Total Bonus</span>
+
+                <strong id="bonusTotalAmount">₹0.00</strong>
+
+                <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy-id="bonusTotalAmount"
+                    onclick="copySummaryValue('bonusTotalAmount', 'amount')"
+                    title="Copy amount"
+                >⧉</button>
+
+            </div>
+
+        </div>
+
+
+        <div class="bonus-grid">
+
+            <div class="bonus-card refer">
+
+                <span>REFER - BONUS</span>
+
+                <div class="summary-value">
+                    <strong id="referBonusCount">0</strong>
+                    <button
+                        type="button"
+                        class="copy-btn"
+                        data-copy-id="referBonusCount"
+                        onclick="copySummaryValue('referBonusCount', 'count')"
+                        title="Copy count"
+                    >⧉</button>
+                </div>
+
+                <div class="summary-value">
+                    <small id="referBonusAmount">₹0.00</small>
+                    <button
+                        type="button"
+                        class="copy-btn"
+                        data-copy-id="referBonusAmount"
+                        onclick="copySummaryValue('referBonusAmount', 'amount')"
+                        title="Copy amount"
+                    >⧉</button>
+                </div>
+
+            </div>
+
+
+            <div class="bonus-card welcome">
+
+                <span>WELCOME BONUS</span>
+
+                <div class="summary-value">
+                    <strong id="welcomeBonusCount">0</strong>
+                    <button
+                        type="button"
+                        class="copy-btn"
+                        data-copy-id="welcomeBonusCount"
+                        onclick="copySummaryValue('welcomeBonusCount', 'count')"
+                        title="Copy count"
+                    >⧉</button>
+                </div>
+
+                <div class="summary-value">
+                    <small id="welcomeBonusAmount">₹0.00</small>
+                    <button
+                        type="button"
+                        class="copy-btn"
+                        data-copy-id="welcomeBonusAmount"
+                        onclick="copySummaryValue('welcomeBonusAmount', 'amount')"
+                        title="Copy amount"
+                    >⧉</button>
+                </div>
+
+            </div>
+
+
+            <div class="bonus-card bonus-normal">
+
+                <span>BONUS:-</span>
+
+                <div class="summary-value">
+                    <strong id="normalBonusCount">0</strong>
+                    <button
+                        type="button"
+                        class="copy-btn"
+                        data-copy-id="normalBonusCount"
+                        onclick="copySummaryValue('normalBonusCount', 'count')"
+                        title="Copy count"
+                    >⧉</button>
+                </div>
+
+                <div class="summary-value">
+                    <small id="normalBonusAmount">₹0.00</small>
+                    <button
+                        type="button"
+                        class="copy-btn"
+                        data-copy-id="normalBonusAmount"
+                        onclick="copySummaryValue('normalBonusAmount', 'amount')"
+                        title="Copy amount"
+                    >⧉</button>
+                </div>
+
+            </div>
+
+
+            <div class="bonus-card cashback">
+
+                <span>WEEKLY CASHBACK BONUS</span>
+
+                <div class="summary-value">
+                    <strong id="weeklyCashbackBonusCount">0</strong>
+                    <button
+                        type="button"
+                        class="copy-btn"
+                        data-copy-id="weeklyCashbackBonusCount"
+                        onclick="copySummaryValue('weeklyCashbackBonusCount', 'count')"
+                        title="Copy count"
+                    >⧉</button>
+                </div>
+
+                <div class="summary-value">
+                    <small id="weeklyCashbackBonusAmount">₹0.00</small>
+                    <button
+                        type="button"
+                        class="copy-btn"
+                        data-copy-id="weeklyCashbackBonusAmount"
+                        onclick="copySummaryValue('weeklyCashbackBonusAmount', 'amount')"
+                        title="Copy amount"
+                    >⧉</button>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Remark</th>
+                        <th>From / To</th>
+                        <th>UTR</th>
+                    </tr>
+                </thead>
+
+                <tbody id="bonusTable"></tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- REVERSAL -->
+    <section class="data-section reversal-section">
+
+        <div class="section-header">
+
+            <div>
+                <h2>🔄 Reversal Entries</h2>
+
+                <span id="reversalCountText">0 entries</span>
+
+                <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy-id="reversalCountText"
+                    onclick="copySummaryValue('reversalCountText', 'count')"
+                    title="Copy count"
+                >⧉</button>
+            </div>
+
+
+            <div class="bonus-total">
+
+                <span>Total Reversal</span>
+
+                <strong id="reversalTotalAmount">₹0.00</strong>
+
+                <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy-id="reversalTotalAmount"
+                    onclick="copySummaryValue('reversalTotalAmount', 'amount')"
+                    title="Copy amount"
+                >⧉</button>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Remark</th>
+                        <th>From / To</th>
+                        <th>UTR</th>
+                    </tr>
+                </thead>
+
+                <tbody id="reversalTable"></tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- ₹1 -->
+    <section class="data-section one-rupee-section">
+
+        <div class="section-header">
+
+            <div>
+                <h2>💰 ₹1 Entries</h2>
+
+                <span id="oneRupeeCountText">0 entries</span>
+
+                <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy-id="oneRupeeCountText"
+                    onclick="copySummaryValue('oneRupeeCountText', 'count')"
+                    title="Copy count"
+                >⧉</button>
+            </div>
+
+
+            <div class="bonus-total">
+
+                <span>Total ₹1</span>
+
+                <strong id="oneRupeeTotalAmount">₹0.00</strong>
+
+                <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy-id="oneRupeeTotalAmount"
+                    onclick="copySummaryValue('oneRupeeTotalAmount', 'amount')"
+                    title="Copy amount"
+                >⧉</button>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Remark</th>
+                        <th>From / To</th>
+                        <th>UTR</th>
+                    </tr>
+                </thead>
+
+                <tbody id="oneRupeeTable"></tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- CHARTS -->
+    <section class="charts-grid">
+
+        <div class="chart-card">
+
+            <div class="card-header">
+                <h3>Transaction Status</h3>
+            </div>
+
+            <canvas id="statusChart"></canvas>
+
+        </div>
+
+
+        <div class="chart-card">
+
+            <div class="card-header">
+                <h3>Transaction Type</h3>
+            </div>
+
+            <canvas id="typeChart"></canvas>
+
+        </div>
+
+
+        <div class="chart-card wide">
+
+            <div class="card-header">
+                <h3>Credit vs Debit</h3>
+            </div>
+
+            <canvas id="creditDebitChart"></canvas>
+
+        </div>
+
+
+        <div class="chart-card wide">
+
+            <div class="card-header">
+                <h3>Hourly Transactions</h3>
+            </div>
+
+            <canvas id="hourChart"></canvas>
+
+        </div>
+
+    </section>
+
+
+
+
+      </section>
+      <aside class="right-sidebar" aria-label="Google Sheet summary">
+    <!-- GOOGLE SHEET LIVE SUMMARY -->
+    <section class="google-sheet-section data-section">
+        <div class="section-header google-sheet-header">
+            <div>
+                <h2>📊 Google Sheet Live Summary</h2>
+                <span id="googleSheetStatus">Read-only • Last sheet • A:C</span>
+            </div>
+            <button id="googleSheetRefresh" class="download-btn" type="button">
+                🔄 Refresh Sheet
+            </button>
+        </div>
+        <div class="sheet-settings-toggle-row"><button id="toggleSheetSettings" type="button" class="settings-toggle" aria-expanded="false">⚙ View Google Sheet Settings</button></div>
+        <div id="googleSheetSettingsPanel" class="google-sheet-settings-panel" hidden role="dialog" aria-modal="true" aria-labelledby="sheetSettingsTitle">
+            <button type="button" class="modal-close" data-close-modal="googleSheetSettingsPanel" aria-label="Close settings">×</button>
+            <h3 id="sheetSettingsTitle">Google Sheet Settings</h3>
+            <div class="sheet-control">
+                <label for="googleSheetLink">Google Sheet Link</label>
+                <input type="url" id="googleSheetLink" placeholder="Paste Google Sheet link">
+                <button type="button" id="googleSheetLinkSubmit">Update Link</button>
+            </div>
+            <div class="google-sheet-gid-control">
+                <label for="googleSheetGid">Sheet GID</label>
+                <input type="text" id="googleSheetGid" value="652254393" placeholder="Enter GID">
+                <button type="button" id="googleSheetGidSubmit">Save GID</button>
+            </div>
+            <button type="button" id="saveGoogleSheetSettings" class="settings-save">Save Settings</button>
+        </div>
+
+        <div class="google-sheet-info">
+            <div>
+                <span>Connected Sheet</span>
+                <strong id="googleSheetName">Waiting...</strong>
+            </div>
+        </div>
+
+        <div class="google-sheet-summary-grid">
+            <div class="google-summary-card users">
+                <span>Unique Users</span>
+                <strong id="googleUniqueUsers">0</strong>
+                <small>Column B</small>
+                <button
+                    type="button"
+                    class="copy-btn google-copy-btn"
+                    data-copy-id="googleUniqueUsers"
+                    onclick="copySummaryValue('googleUniqueUsers', 'count')"
+                    title="Copy unique user count"
+                >⧉</button>
+            </div>
+            <div class="google-summary-card transactions">
+                <span>Transactions</span>
+                <strong id="googleTransactionCount">0</strong>
+                <small>Column C entries</small>
+                <button
+                    type="button"
+                    class="copy-btn google-copy-btn"
+                    data-copy-id="googleTransactionCount"
+                    onclick="copySummaryValue('googleTransactionCount', 'count')"
+                    title="Copy transaction count"
+                >⧉</button>
+            </div>
+            <div class="google-summary-card amount">
+                <span>Total Amount</span>
+                <strong id="googleTotalAmount">₹0.00</strong>
+                <small>Column C</small>
+                <button
+                    type="button"
+                    class="copy-btn google-copy-btn"
+                    data-copy-id="googleTotalAmount"
+                    onclick="copySummaryValue('googleTotalAmount', 'amount')"
+                    title="Copy total amount"
+                >⧉</button>
+            </div>
+        </div>
+</section>
+
+<!-- GOOGLE SHEET WITHDRAWAL CARDS -->
+    <section class="data-section withdrawal-cards-section">
+        <div class="section-header"><div><h2>💸 Withdrawal Summary</h2><span>Live Google Sheet values</span></div></div>
+        <div class="withdrawal-card-grid">
+            <article class="withdrawal-card bank-withdrawal-card">
+                <span>Google Sheet Withdrawal</span><small>Non-Crypto entries</small>
+                <strong id="withdrawalGoogleAmount">NPR 0.00</strong><div class="withdrawal-card-footer"><span>Count: <b id="withdrawalGoogleCount">0</b></span><button type="button" class="copy-btn" onclick="copySummaryValue('withdrawalGoogleAmount','amount')" title="Copy amount">⧉</button><button type="button" class="copy-btn" onclick="copySummaryValue('withdrawalGoogleCount','count')" title="Copy count">⧉</button></div>
+            </article>
+            <article class="withdrawal-card crypto-withdrawal-card">
+                <span>Crypto Withdrawal</span><small>Google Sheet Crypto USDT entries</small>
+                <strong id="withdrawalCryptoAmount">NPR 0.00</strong><div class="withdrawal-card-footer"><span>Count: <b id="withdrawalCryptoCount">0</b></span><button type="button" class="copy-btn" onclick="copySummaryValue('withdrawalCryptoAmount','amount')" title="Copy amount">⧉</button><button type="button" class="copy-btn" onclick="copySummaryValue('withdrawalCryptoCount','count')" title="Copy count">⧉</button></div>
+            </article>
+        </div>
+    </section>
+
+
+
+      </aside>
+    </main>
+
+</div>
+<script src="script.js"></script>
+</body>
+</html>
