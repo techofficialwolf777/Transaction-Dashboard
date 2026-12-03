@@ -1693,7 +1693,7 @@ body { overflow-x: hidden; }
 .center-content { grid-column: 2 !important; grid-row: 1 !important; min-width: 0 !important; }
 .left-sidebar { grid-column: 1 !important; grid-row: 1 !important; }
 .google-sheet-section { display: block !important; width: 100% !important; }
-.google-sheet-summary-grid { display: flex !important; flex-direction: column !important; gap: 10px !important; }
+.google-sheet-summary-grid { display: flex !important; flex-direction: column !important; gap: 2px !important; }
 .google-summary-card { width: 100% !important; min-width: 0 !important; }
 .center-content > .withdrawal-cards-section { order: 2 !important; }
 #dynamicCategoryGrid { display: grid !important; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 14px; }
@@ -1778,7 +1778,7 @@ body.modal-open::before { z-index: 9000 !important; pointer-events: auto !import
 #googleSheetSettingsPanel:not([hidden]) { display: block !important; }
 #categorySettings .modal-close, #googleSheetSettingsPanel .modal-close { position: sticky !important; }
 #saveGoogleSheetSettings { width: 100%; margin-top: 8px; }
-.right-sidebar .withdrawal-cards-section { margin-top: 12px !important; width: 100% !important; }
+.right-sidebar .withdrawal-cards-section { margin-top: 4px !important; width: 100% !important; }
 .right-sidebar .withdrawal-card-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 10px !important; }
 .right-sidebar .withdrawal-card { min-width: 0 !important; padding: 14px !important; }
 .right-sidebar .withdrawal-card strong { overflow-wrap: anywhere; }
