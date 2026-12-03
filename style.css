@@ -987,7 +987,7 @@ tbody tr:hover {
     height: 64px;
     position: relative;
     border-radius: 14px;
-    padding: 17px;
+    padding: 5px;
     background: #fff;
     border: 1px solid #e2e8f0;
     box-shadow: 0 5px 15px rgba(15, 23, 42, .06);
