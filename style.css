@@ -893,7 +893,7 @@ tbody tr:hover {
 }
 
 .withdrawal-card small {
-    font-size: 30px;
+    font-size: 17px;
     font-weight: 700;
     opacity: 0.95;
 }
@@ -984,7 +984,7 @@ tbody tr:hover {
 }
 
 .google-summary-card {
-    height: 90px;
+    height: 80px;
     position: relative;
     border-radius: 14px;
     padding: 17px;
@@ -1497,7 +1497,7 @@ tbody tr:hover {
 .sheet-settings-toggle-row { display:flex; justify-content:flex-end; margin: 12px 0; }
 .google-sheet-settings-panel { border:1px solid #dbe3ef; border-radius:12px; padding:16px; margin-bottom:16px; background:#f8fafc; }
 .withdrawal-card-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px; }
-.withdrawal-card { border:1px solid #dbe3ef; border-radius:16px; padding:20px; background:linear-gradient(135deg,#fff,#f7faff); box-shadow:0 6px 18px rgba(20,40,70,.07); display:flex; flex-direction:column; gap:8px; }
+.withdrawal-card { border:1px solid #dbe3ef; border-radius:16px; padding:20px; background:linear-gradient(135deg,#fff,#f7faff); box-shadow:0 6px 18px rgba(20,40,70,.07); display:flex; flex-direction:column; gap:0px; }
 .withdrawal-card > span { font-weight:700; color:#1d2a3a; font-size:16px; }
 .withdrawal-card > small { color:#68778b; }
 .withdrawal-card > strong { font-size:25px; color:#1d4f7a; margin-top:6px; }
@@ -1551,7 +1551,7 @@ html, body { font-family: Calibri, sans-serif !important; }
 .sheet-settings-toggle-row { margin: 8px 0; }
 .sheet-settings-toggle-row .settings-toggle { width: 100%; font-size: 12px; }
 .google-sheet-info { display: block !important; margin: 8px 0; }
-.google-sheet-info > div { padding: 8px 0; border-bottom: 1px solid #e8edf4; }
+.google-sheet-info > div { padding: 8px 12; border-bottom: 1px solid #e8edf4; }
 .google-sheet-summary-grid { display: flex !important; flex-direction: column; gap: 9px; }
 .google-summary-card { width: 100%; min-width: 0; }
 /* Google Sheet settings open as a centered modal */
