@@ -659,7 +659,7 @@ tbody tr:hover {
     background: #2563eb;
     color: #fff;
 
-    padding: 10px 15px;
+    padding: 4px 15px;
 
     border-radius: 8px;
 
@@ -957,7 +957,7 @@ tbody tr:hover {
     background: #f8fafc;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    padding: 12px 15px;
+    padding: 2px 12px;
 }
 
 .google-sheet-info span,
@@ -984,7 +984,7 @@ tbody tr:hover {
 }
 
 .google-summary-card {
-    height: 80px;
+    height: 64px;
     position: relative;
     border-radius: 14px;
     padding: 17px;
@@ -1002,7 +1002,7 @@ tbody tr:hover {
 .google-summary-card strong {
     display: block;
     margin-top: 2px;
-    font-size: 22px;
+    font-size: 17px;
     color: #0f172a;
     line-height: 1.1;
 }
