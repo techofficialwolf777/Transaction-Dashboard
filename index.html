@@ -613,7 +613,19 @@
             </article>
             <article class="withdrawal-card crypto-withdrawal-card">
                 <span>Crypto Withdrawal</span><small>Google Sheet Crypto USDT entries</small>
-                <strong id="withdrawalCryptoAmount">NPR 0.00</strong><div class="withdrawal-card-footer"><span>Count: <b id="withdrawalCryptoCount">0</b></span><button type="button" class="copy-btn" onclick="copySummaryValue('withdrawalCryptoAmount','amount')" title="Copy amount">⧉</button><button type="button" class="copy-btn" onclick="copySummaryValue('withdrawalCryptoCount','count')" title="Copy count">⧉</button></div>
+                
+<strong id="withdrawalCryptoAmount">NPR 0.00</strong>
+<button type="button" class="copy-btn"
+    onclick="copySummaryValue('withdrawalCryptoAmount','amount')"
+    title="Copy amount">⧉</button>
+
+<div class="withdrawal-card-footer">
+    <span>Count: <b id="withdrawalCryptoCount">0</b></span>
+    <button type="button" class="copy-btn"
+        onclick="copySummaryValue('withdrawalCryptoCount','count')"
+        title="Copy count">⧉</button>
+</div>
+
             </article>
         </div>
     </section>
