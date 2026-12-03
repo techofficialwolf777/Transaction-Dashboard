@@ -597,7 +597,19 @@
         <div class="withdrawal-card-grid">
             <article class="withdrawal-card bank-withdrawal-card">
                 <span>Google Sheet Withdrawal</span><small>Non-Crypto entries</small>
-                <strong id="withdrawalGoogleAmount">NPR 0.00</strong><div class="withdrawal-card-footer"><span>Count: <b id="withdrawalGoogleCount">0</b></span><button type="button" class="copy-btn" onclick="copySummaryValue('withdrawalGoogleAmount','amount')" title="Copy amount">⧉</button><button type="button" class="copy-btn" onclick="copySummaryValue('withdrawalGoogleCount','count')" title="Copy count">⧉</button></div>
+                
+<strong id="withdrawalGoogleAmount">NPR 0.00</strong>
+<button type="button" class="copy-btn"
+    onclick="copySummaryValue('withdrawalGoogleAmount','amount')"
+    title="Copy amount">⧉</button>
+
+<div class="withdrawal-card-footer">
+    <span>Count: <b id="withdrawalGoogleCount">0</b></span>
+    <button type="button" class="copy-btn"
+        onclick="copySummaryValue('withdrawalGoogleCount','count')"
+        title="Copy count">⧉</button>
+</div>
+
             </article>
             <article class="withdrawal-card crypto-withdrawal-card">
                 <span>Crypto Withdrawal</span><small>Google Sheet Crypto USDT entries</small>
