@@ -1487,8 +1487,13 @@ function updateKPIs() {
         0
     );
 
-    // Total Debit = all Google Sheet withdrawal amounts, including Crypto USDT.
-    const totalDebit = (Number(googleTotalAmountValue) || 0) + (Number(googleCryptoUsdtAmountValue) || 0);
+    // Total Debit includes normal bank withdrawals, Crypto USDT, and every
+    // user-configured G-column withdrawal category.
+    const configuredDebit = Object.values(googleConfiguredWithdrawalTotals)
+        .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    const totalDebit = (Number(googleTotalAmountValue) || 0)
+        + (Number(googleCryptoUsdtAmountValue) || 0)
+        + configuredDebit;
 
     const netMovement = totalCredit - totalDebit;
 
@@ -3091,6 +3096,21 @@ let googleCryptoUsdtCountValue = 0;
 let goldPayoutAmountValue = 0;
 let goldPayoutCountValue = 0;
 
+// Configurable Google Sheet G-column withdrawal categories.
+// Users can change these labels from View Google Sheet Settings.
+const GOOGLE_WITHDRAWAL_DEFAULTS = ["GPW-GOLD PAYOUT", "FFPAY - PAYOUT"];
+let googleWithdrawalCategories = (() => {
+    try {
+        const saved = JSON.parse(localStorage.getItem("googleWithdrawalCategories") || "null");
+        return Array.isArray(saved) && saved.length
+            ? saved.map(value => String(value).trim()).filter(Boolean)
+            : [...GOOGLE_WITHDRAWAL_DEFAULTS];
+    } catch (_) {
+        return [...GOOGLE_WITHDRAWAL_DEFAULTS];
+    }
+})();
+let googleConfiguredWithdrawalTotals = {};
+
 
 // =============================================
 // BASIC HELPERS
@@ -3432,6 +3452,63 @@ function isGoogleCryptoUsdt(row) {
         .includes("crypto usdt");
 }
 
+function getGoogleWithdrawalCategory(row) {
+    const value = String(row?.columnG ?? "").trim().toLowerCase();
+    if (!value) return null;
+    return googleWithdrawalCategories.find(label =>
+        value.includes(String(label).trim().toLowerCase())
+    ) || null;
+}
+
+function renderGoogleWithdrawalCategoryCards() {
+    const grid = document.querySelector(".withdrawal-card-grid");
+    if (!grid) return;
+    grid.querySelectorAll("[data-configured-withdrawal]").forEach(card => card.remove());
+
+    googleWithdrawalCategories.forEach((label, index) => {
+        const key = label.toLowerCase();
+        const totals = googleConfiguredWithdrawalTotals[key] || { amount: 0, count: 0 };
+        const safeId = `configuredWithdrawal${index}`;
+        const card = document.createElement("article");
+        card.className = "withdrawal-card configured-withdrawal-card";
+        card.dataset.configuredWithdrawal = "true";
+        card.innerHTML = `
+            <span></span><small>Google Sheet G column</small>
+            <strong id="${safeId}Amount">NPR 0.00</strong>
+            <button type="button" class="copy-btn" data-copy-id="${safeId}Amount"
+                onclick="copySummaryValue('${safeId}Amount','amount')" title="Copy amount">⧉</button>
+            <div class="withdrawal-card-footer">
+                <span>Count: <b id="${safeId}Count">0</b></span>
+                <button type="button" class="copy-btn" data-copy-id="${safeId}Count"
+                    onclick="copySummaryValue('${safeId}Count','count')" title="Copy count">⧉</button>
+            </div>`;
+        card.querySelector("span").textContent = label;
+        grid.appendChild(card);
+        setText(`${safeId}Amount`, "NPR " + money(totals.amount));
+        setText(`${safeId}Count`, Number(totals.count || 0).toLocaleString());
+    });
+}
+
+function initializeGoogleWithdrawalCategorySettings() {
+    const input = document.getElementById("googleWithdrawalCategoryNames");
+    const save = document.getElementById("saveGoogleWithdrawalCategories");
+    if (!input || !save) return;
+    input.value = googleWithdrawalCategories.join("\\n");
+    save.addEventListener("click", () => {
+        const names = [...new Set(input.value.split(/\\r?\\n/)
+            .map(value => value.trim()).filter(Boolean))];
+        if (!names.length) {
+            alert("Please enter at least one G-column item name.");
+            input.focus();
+            return;
+        }
+        googleWithdrawalCategories = names;
+        localStorage.setItem("googleWithdrawalCategories", JSON.stringify(names));
+        refreshGoogleSheetSummary();
+        alert("Google Sheet withdrawal items saved.");
+    });
+}
+
 
 // =============================================
 // UPDATE SUMMARY
@@ -3448,6 +3525,10 @@ function updateGoogleSheetSummary(rows) {
 
     googleCryptoUsdtAmountValue = 0;
     googleCryptoUsdtCountValue = 0;
+    googleConfiguredWithdrawalTotals = {};
+    googleWithdrawalCategories.forEach(label => {
+        googleConfiguredWithdrawalTotals[label.toLowerCase()] = { amount: 0, count: 0 };
+    });
 
     const users = new Set();
 
@@ -3486,14 +3567,18 @@ function updateGoogleSheetSummary(rows) {
         // G column contains "CRYPTO USDT" → keep it OUT of the
         // normal Google withdrawal total and show it separately
         // in the Crypto row of the NPL figure.
+        const configuredCategory = getGoogleWithdrawalCategory(row);
         if (isGoogleCryptoUsdt(row)) {
             googleCryptoUsdtCountValue++;
             googleCryptoUsdtAmountValue += amount;
+        } else if (configuredCategory) {
+            const categoryTotals = googleConfiguredWithdrawalTotals[configuredCategory.toLowerCase()];
+            categoryTotals.count++;
+            categoryTotals.amount += amount;
         } else {
             if (!googleIsBlank(row.countValue)) {
                 transactionCount++;
             }
-
             totalAmount += amount;
         }
 
@@ -3543,6 +3628,7 @@ function updateGoogleSheetSummary(rows) {
     setText("withdrawalGoogleCount", transactionCount.toLocaleString());
     setText("withdrawalCryptoAmount", "NPR " + money(googleCryptoUsdtAmountValue));
     setText("withdrawalCryptoCount", googleCryptoUsdtCountValue.toLocaleString());
+    renderGoogleWithdrawalCategoryCards();
     updateKPIs();
 
     setText(
@@ -3830,9 +3916,10 @@ if (copyNplSummaryButton) {
 
 function initializeGoogleSheetSummary() {
 
-    // Initialize Google Sheet Link
+    // Initialize Google Sheet Link and configurable G-column categories.
     initializeGoogleSheetLink();
-
+    initializeGoogleWithdrawalCategorySettings();
+    renderGoogleWithdrawalCategoryCards();
 
     const refreshButton =
         document.getElementById(
